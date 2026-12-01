@@ -1,15 +1,13 @@
-from PyQt6.QtWidgets import QLabel, QMainWindow,QFrame ,QHBoxLayout, QPushButton
+from PyQt6.QtWidgets import QLabel, QMainWindow,QFrame ,QHBoxLayout, QPushButton, QVBoxLayout
 from PyQt6.QtCore import Qt
 from modules.app import app 
 import requests, os, json
 import dotenv
-from PIL import Image
-from PIL.ImageQt import ImageQt
-from PyQt6.QtGui import QPixmap,QImage
-
+from PyQt6.QtCore import pyqtSignal
 
 
 class MainWindow(QMainWindow):
+    loaded = pyqtSignal() 
     def __init__(self):
         super().__init__()
 
@@ -38,49 +36,49 @@ class MainWindow(QMainWindow):
         self.horizonal_layout = QHBoxLayout()
         self.frame_0.setLayout(self.horizonal_layout)
 
-        # self.button = QPushButton(parent=self.frame_0)
-        # self.button.clicked.connect(self.get_data)
-
-        picture_path = os.path.join(__file__,"..","..","assets", "images","image.png")
-        picture_path = os.path.abspath(picture_path)
-        picture_path2 = os.path.join(__file__,"..","..","assets", "images","image2.png")
+        self.button = QPushButton(parent=self.frame_0)
+        self.button.clicked.connect(self.get_data)
         
-        picture_path2 = os.path.abspath(picture_path2)
-        # загружаем картинку в свойтсво self.image
-        self.image_pillow = Image.open(picture_path)
-        # переделіваем картинку в формат для работі с пайкт
-        self.qt_image = ImageQt(self.image_pillow)
-        # создаем пиксмап и в него помещаем картинку
-        self.pixmap = QPixmap(QImage(self.qt_image))
-        self.pixmap.scaled(200, 200)
-        self.label = QLabel(parent=self.frame_0)
-        # прикрепляем картинку в лейбл
-        self.label.setPixmap(self.pixmap)
-        self.horizonal_layout.addWidget(self.label)
-
-
-        self.pixmap2 = QPixmap(picture_path2)
-        self.pixmap2.scaled(200, 200)
-        self.label2 = QLabel(parent=self.frame_0)
-        self.label2.setPixmap(self.pixmap2)
-        self.horizonal_layout.addWidget(self.label2)
+        
+        self.loaded.connect(self.show_data)
+        
 
     
     def get_data(self):
-        # загружаем файл дотенв
         dotenv.load_dotenv()
-
-
         city_name = "Dnipro"
-        # os.getenv("API_KEY") - nплучаем константу с енв
         API_key = os.getenv("API_KEY")
-        response = requests.get(f"https://api.openweathermap.org/data/2.5/weather?q={city_name}&appid={API_key}")
+        response = requests.get(f"https://api.openweathermap.org/data/2.5/weather?q={city_name}&appid={API_key}&units=metric")
         data = response.json()
 
         path = os.path.abspath(os.path.join(__file__, "..", "..", "static", "data.json"))
 
         with open(path, "w") as file:
             json.dump(data, file, indent= 4)
+        self.loaded.emit()
+
+    def show_data(self):
+        self.frame_1 = QFrame()
+        self.frame_1.setStyleSheet("background-color : Gray")
+        self.layout_1 = QVBoxLayout()
+        self.frame_1.setLayout(self.layout_1)
+        path_data = os.path.join(__file__,"..","..","static","data.json")
+        path_data = os.path.abspath(path_data)
+
+        with open(path_data, "r") as file:
+            data = json.load(file)
+            
+        self.temp = data["main"]["temp"]
+        print(data["weather"][0]["description"])
+        
+
+        # Создать лейбл в котором написано температура и вставлена переменная с температурой
+        # добавить лейбл в леяут
+        # добавить фрейм в основной леяут
+        self.horizonal_layout.addWidget(self.frame_1)
+        self.temp_lable = QLabel(f"{self.temp}",self.frame_1)
+        self.layout_1.addWidget(self.temp_lable)
+
 
 
 main_window = MainWindow()

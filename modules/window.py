@@ -2,10 +2,10 @@ from PyQt6.QtWidgets import QLabel, QMainWindow,QFrame ,QHBoxLayout, QPushButton
 from PyQt6.QtCore import Qt
 from modules.app import app 
 import requests, os, json
-import dotenv
 from PyQt6.QtCore import pyqtSignal
 from modules.api import WeatherApi
 from modules.base_frame import BaseFrame
+from .settings_modal import SettingsModal
 
 
 class MainWindow(QMainWindow):
@@ -42,12 +42,21 @@ class MainWindow(QMainWindow):
         
 
         self.button = QPushButton(parent=self.frame_0)
+        self.button.setStyleSheet("background-color: yellow")
         self.button.clicked.connect(self.get_data)
+        self.frame_0.frame_layout.addWidget(self.button)
         self.api = WeatherApi()
-        
         self.loaded.connect(self.show_data)
-        
 
+
+        self.button_modal = QPushButton(parent=self.frame_0, text= "Button click")
+        self.button_modal.clicked.connect(self.ckick_dialog)
+        self.frame_0.frame_layout.addWidget(self.button_modal)
+
+    def ckick_dialog(self):
+        self.settings_modal = SettingsModal(parent=self)
+        self.settings_modal.show()
+        
     
     def get_data(self):
         city_name = "Dnipro"
@@ -57,7 +66,6 @@ class MainWindow(QMainWindow):
     def show_data(self):
 
         self.frame_1 =BaseFrame(parent= self.frame_0, color = "gray", layout_class = QVBoxLayout)
-    
         
         path_data = os.path.join(__file__,"..","..","static","data.json")
         path_data = os.path.abspath(path_data)

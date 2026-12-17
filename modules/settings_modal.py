@@ -14,7 +14,7 @@ class SettingsModal(QDialog):
         self.HEIGHT_MODEL = 688
         self.setFixedSize(790, 688)
 
-        self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
+        self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
         self.main_layout = QVBoxLayout()
         self.main_layout.setSpacing(0)
         self.main_layout.setContentsMargins(0,0,0,0)
@@ -55,8 +55,8 @@ class SettingsModal(QDialog):
         width_screen = self.main_window.width()
         height_screen = self.main_window.height()
         self.move(
-            (width_screen // 2) - (self.WIDTH_MODEL // 2), 
-            (height_screen // 2) - (self.HEIGHT_MODEL // 2), 
+            self.main_window.x() + (width_screen // 2) - (self.WIDTH_MODEL // 2),
+            self.main_window.y() + (height_screen // 2) - (self.HEIGHT_MODEL // 2),
         )
         self.exec()
 

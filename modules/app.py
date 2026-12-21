@@ -1,7 +1,10 @@
 from PyQt6.QtWidgets import QApplication
-# from PyQt6.QtCore  import QSize
+from PyQt6.QtCore import Qt
+import sys
 
 
-app = QApplication([])
+QApplication.setAttribute(
+    Qt.ApplicationAttribute.AA_ShareOpenGLContexts
+)
 
-
+app = QApplication(sys.argv)

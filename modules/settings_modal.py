@@ -2,7 +2,10 @@ from PyQt6.QtWidgets import QDialog, QFrame, QVBoxLayout, QHBoxLayout, QPushButt
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
 from PyQt6.QtSvgWidgets import QSvgWidget
+from PyQt6.QtWebEngineWidgets import QWebEngineView
 import os
+import io
+import folium
 
 
 class SettingsModal(QDialog):
@@ -48,6 +51,19 @@ class SettingsModal(QDialog):
         self.swg_image = QSvgWidget(parent= self.main_frame)
         self.swg_image.load(os.path.abspath(os.path.join(__file__, "..", "..", "assets", "images", "icon.svg")))
         self.layout_main_frame.addWidget(self.swg_image)
+
+        coords = (50.45205145776175, 30.50042416456522)
+        map = folium.Map(location=coords)
+
+        web_view = QWebEngineView(parent=self.main_frame)
+        web_view.setFixedSize(400, 400)
+        self.layout_main_frame.addWidget(web_view)
+
+        data = io.BytesIO()
+
+        map.save(outfile=data, close_file=False)
+        data_value = data.getvalue()
+        web_view.setHtml(data_value.decode())
 
 
 

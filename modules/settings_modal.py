@@ -2,10 +2,11 @@ from PyQt6.QtWidgets import QDialog, QFrame, QVBoxLayout, QHBoxLayout, QPushButt
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
 from PyQt6.QtSvgWidgets import QSvgWidget
-from PyQt6.QtWebEngineWidgets import QWebEngineView
 import os
-import io
 import folium
+import io 
+from PyQt6.QtWebEngineWidgets import QWebEngineView
+
 
 
 class SettingsModal(QDialog):
@@ -41,9 +42,7 @@ class SettingsModal(QDialog):
         path_cross = os.path.abspath(os.path.join(__file__, "..", "..", "assets","images","cross.png"))
         self.button = QPushButton(self.header_frame)
         self.button.setFixedSize(24, 24)
-        # Устанаыливает размер картинки под размер кнопки
         self.button.setIconSize(self.button.size())
-        # Устанавливаем(накладываем) картинку на кнопку
         self.button.setIcon(QIcon(path_cross))
         self.layout_header.addWidget(self.button)
         self.button.clicked.connect(self.close)
@@ -52,20 +51,20 @@ class SettingsModal(QDialog):
         self.swg_image.load(os.path.abspath(os.path.join(__file__, "..", "..", "assets", "images", "icon.svg")))
         self.layout_main_frame.addWidget(self.swg_image)
 
-        coords = (50.45205145776175, 30.50042416456522)
-        map = folium.Map(location=coords)
+        self.coordinates = (50.4547, 30.5238)
+        self.map = folium.Map(location = self.coordinates)
 
-        web_view = QWebEngineView(parent=self.main_frame)
-        web_view.setFixedSize(400, 400)
-        self.layout_main_frame.addWidget(web_view)
-
+        self.web_engine = QWebEngineView(parent= self.main_frame)
+        self.web_engine.setFixedSize(400, 400)
+        self.layout_main_frame.addWidget(self.web_engine)
+        
         data = io.BytesIO()
+        self.map.save(outfile=data, close_file=False)
 
-        map.save(outfile=data, close_file=False)
-        data_value = data.getvalue()
-        web_view.setHtml(data_value.decode())
+        data_bytes = data.getvalue()
+        self.web_engine.setHtml(data_bytes.decode())  
 
-
+        
 
     def show(self):
         width_screen = self.main_window.width()

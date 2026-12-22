@@ -6,6 +6,7 @@ from PyQt6.QtCore import pyqtSignal
 from modules.api import WeatherApi
 from modules.base_frame import BaseFrame
 from .settings_modal import SettingsModal
+import pyqtgraph as pg
 
 
 class MainWindow(QMainWindow):
@@ -52,6 +53,32 @@ class MainWindow(QMainWindow):
         self.button_modal = QPushButton(parent=self.frame_0, text= "Button click")
         self.button_modal.clicked.connect(self.ckick_dialog)
         self.frame_0.frame_layout.addWidget(self.button_modal)
+
+
+        graph = pg.PlotWidget(parent = self.frame_0)
+        graph.setFixedSize(400,350)
+        self.frame_0.frame_layout.addWidget(graph)
+        hours_x = [18, 19, 20, 21, 22, 23]
+        temp_y = [20, 21, 2, 23, 4, 25]
+        graph.plot(
+            hours_x, 
+            temp_y,
+            symbol = "star",
+            symbolSize = 50,
+            symbolBrush = "green",
+            pen = pg.mkPen("white", width = 10)
+            )
+        graph.setMouseEnabled(x = False , y = False)
+        graph.setMenuEnabled(False)
+        graph.setTitle(
+            "<b>Прогноз погоды</b>"
+        )
+        graph.setLabel(
+            "left",
+            "temperature",
+            units = "C"
+        )
+        graph.showGrid(x = True , y = False , alpha = 0.9)
 
     def ckick_dialog(self):
         self.settings_modal = SettingsModal(parent=self)

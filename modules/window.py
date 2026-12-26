@@ -5,7 +5,6 @@ import requests, os, json
 from PyQt6.QtCore import pyqtSignal
 from modules.api import WeatherApi
 from modules.base_frame import BaseFrame
-from .settings_modal import SettingsModal
 import pyqtgraph as pg
 
 
@@ -42,17 +41,8 @@ class MainWindow(QMainWindow):
             layout_class = QHBoxLayout)
         
 
-        self.button = QPushButton(parent=self.frame_0)
-        self.button.setStyleSheet("background-color: yellow")
-        self.button.clicked.connect(self.get_data)
-        self.frame_0.frame_layout.addWidget(self.button)
         self.api = WeatherApi()
-        self.loaded.connect(self.show_data)
 
-
-        self.button_modal = QPushButton(parent=self.frame_0, text= "Button click")
-        self.button_modal.clicked.connect(self.ckick_dialog)
-        self.frame_0.frame_layout.addWidget(self.button_modal)
 
 
         graph = pg.PlotWidget(parent = self.frame_0)
@@ -79,32 +69,8 @@ class MainWindow(QMainWindow):
             units = "C"
         )
         graph.showGrid(x = True , y = False , alpha = 0.9)
-
-    def ckick_dialog(self):
-        self.settings_modal = SettingsModal(parent=self)
-        self.settings_modal.show()
         
-    
-    def get_data(self):
-        city_name = "Dnipro"
-        self.api.request_curent_weather(city_name, "data.json")
-        self.loaded.emit()
 
-    def show_data(self):
-
-        self.frame_1 =BaseFrame(parent= self.frame_0, color = "gray", layout_class = QVBoxLayout)
-        
-        path_data = os.path.join(__file__,"..","..","static","data.json")
-        path_data = os.path.abspath(path_data)
-        with open(path_data, "r") as file:
-            data = json.load(file)
-            
-        self.temp = data["main"]["temp"]
-        print(data["weather"][0]["description"])
-        
-        self.frame_0.frame_layout.addWidget(self.frame_1)
-        self.temp_lable = QLabel(f"{self.temp}",self.frame_1)
-        self.frame_1.frame_layout.addWidget(self.temp_lable)
 
 
 
